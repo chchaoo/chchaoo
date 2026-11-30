@@ -48,6 +48,15 @@ class ProfileTests(unittest.TestCase):
                  {'name': 'old', 'archived': True}]
         self.assertEqual(build.eligible(self.repos + extra, 'chchaoo'), self.repos)
 
+    def test_forked_repositories_are_hidden_even_when_pinned(self):
+        self.repos[0].update(fork=False, forks_count=3)
+        self.repos.append({'name': 'upstream-copy', 'fork': True})
+        self.data['pinned'] = ['chchaoo/upstream-copy']
+        page = build.render(self.config, self.data)
+        self.assertNotIn('upstream-copy', page)
+        self.assertIn('/gpt-notebook', page)
+        self.assertIn('Forks: 3', page)
+
     def test_only_selected_aircraft_are_separate_and_all_new_projects_are_tools(self):
         self.repos.extend([{'name': 'new-plane', 'topics': ['rc-plane'], 'description': 'New plane'},
                            {'name': 'uncategorized', 'topics': [], 'description': 'New thing'}])

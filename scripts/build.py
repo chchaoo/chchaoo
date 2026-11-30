@@ -98,7 +98,7 @@ def validate_repos(repos):
 
 
 def eligible(repos, login):
-    return [r for r in repos if not r.get("private") and not r.get("archived")
+    return [r for r in repos if not r.get("private") and not r.get("archived") and not r.get("fork")
             and r["name"].lower() != login.lower()]
 
 
