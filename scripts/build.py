@@ -286,22 +286,23 @@ def render(config, data, metric_svgs=None, *, intro=""):
         entries = [r for r in sorted_repos if group(r, config) == key]
         if not entries:
             continue
-        lines += [f"#### {label}", "", "<table>", "<tbody>"]
+        lines += [f"#### {label}", ""]
+        starred, ordinary = [], []
         for repo in entries:
             is_pinned = f'{config["login"]}/{repo["name"]}'.lower() in pin_names
             url = repo_url(repo, config)
-            marker = "pinned" if is_pinned else "blank"
-            marker_alt = "Pinned" if is_pinned else ""
-            icon = (f'<img src="assets/markers/{marker}.svg" width="16" height="16" '
-                    f'alt="{marker_alt}" align="absmiddle">')
-            link = f'<a href="{url}">{html.escape(title(repo, config))}</a>'
+            link = f'[{md(title(repo, config))}]({url})'
             badge = (f'<a href="{url}"><img src="{metrics_source(repo, metric_svgs.get(repo["name"]))}" '
                      f'alt="Stars: {repo.get("stargazers_count", 0)}; Forks: {repo.get("forks_count", 0)}" '
                      'align="absmiddle"></a>')
-            text = html.escape(plain(description(repo, config)), quote=False)
-            lines.append(f'<tr><td>{icon}&nbsp;{link}</td><td>{text}</td>'
-                         f'<td align="center">{badge}</td></tr>')
-        lines += ["</tbody>", "</table>", ""]
+            text = description(repo, config)
+            item = link + (' ⭐' if is_pinned else '') + ' ' + badge + (f' — {md(text)}' if text else '')
+            if is_pinned:
+                starred.append('- ' + item)
+            else:
+                ordinary.append('- ' + item)
+        if starred or ordinary:
+            lines += starred + ordinary + ['']
         if key == "aircraft":
             for repo in entries:
                 image = data.get("photos", {}).get(repo["name"])
