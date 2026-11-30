@@ -286,8 +286,7 @@ def render(config, data, metric_svgs=None, *, intro=""):
         entries = [r for r in sorted_repos if group(r, config) == key]
         if not entries:
             continue
-        lines += [f"#### {label}", ""]
-        starred, ordinary = [], []
+        lines += [f"#### {label}", "", "| Project | Description | Stars / Forks |", "| --- | --- | :---: |"]
         for repo in entries:
             is_pinned = f'{config["login"]}/{repo["name"]}'.lower() in pin_names
             url = repo_url(repo, config)
@@ -296,13 +295,9 @@ def render(config, data, metric_svgs=None, *, intro=""):
                      f'alt="Stars: {repo.get("stargazers_count", 0)}; Forks: {repo.get("forks_count", 0)}" '
                      'align="absmiddle"></a>')
             text = description(repo, config)
-            item = link + (' ⭐' if is_pinned else '') + ' ' + badge + (f' — {md(text)}' if text else '')
-            if is_pinned:
-                starred.append('- ' + item)
-            else:
-                ordinary.append('- ' + item)
-        if starred or ordinary:
-            lines += starred + ordinary + ['']
+            project = link + (" ⭐" if is_pinned else "")
+            lines.append(f"| {project} | {md(text)} | {badge} |")
+        lines.append("")
         if key == "aircraft":
             for repo in entries:
                 image = data.get("photos", {}).get(repo["name"])

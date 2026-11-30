@@ -73,9 +73,9 @@ class ProfileTests(unittest.TestCase):
                                'chchaoo/Modified-FTVersaWing', 'chchaoo/gpt-notebook']
         text = build.render(self.config, self.data)
         tools, aircraft = text.split('#### RC', 1)
-        self.assertLess(tools.index('- [lx04-flashing-guide'), tools.index('- [gpt-notebook]'))
-        self.assertLess(tools.index('- [gpt-notebook]'), tools.index('- [sha256-folder-verify'))
-        self.assertLess(aircraft.index('- [Modified-FTVersaWing]'), aircraft.index('- [RCPlane-SU27]'))
+        self.assertLess(tools.index('| [lx04-flashing-guide'), tools.index('| [gpt-notebook]'))
+        self.assertLess(tools.index('| [gpt-notebook]'), tools.index('| [sha256-folder-verify'))
+        self.assertLess(aircraft.index('| [Modified-FTVersaWing]'), aircraft.index('| [RCPlane-SU27]'))
         self.assertNotIn('- ⭐', text)
         self.assertEqual(text.count(' ⭐ '), 3)
         self.assertNotIn('lx04-flashing-guide', aircraft)
@@ -287,27 +287,28 @@ class ProfileTests(unittest.TestCase):
         self.data['pinned'] = ['someone-else/gpt-notebook']
         self.assertNotIn(' ⭐ ', build.render(self.config, self.data))
 
-    def test_pinned_and_ordinary_projects_share_the_same_paragraph_spacing(self):
+    def test_pinned_and_ordinary_projects_share_one_markdown_table(self):
         self.data['pinned'] = ['chchaoo/gpt-notebook']
         tools = build.render(self.config, self.data).split('#### Software\n\n', 1)[1]
         tools = tools.split('\n\n#### RC', 1)[0].strip()
+        self.assertTrue(tools.startswith('| Project | Description | Stars / Forks |\n| --- | --- | :---: |\n'))
         self.assertNotIn('\n\n', tools)
-        self.assertEqual(sum(line.startswith('- [') for line in tools.splitlines()), 6)
+        self.assertEqual(sum(line.startswith('| [') for line in tools.splitlines()), 6)
         self.assertNotIn('<br>', tools)
         self.assertNotIn('assets/markers/', tools)
-        self.assertIn('[gpt-notebook](https://github.com/chchaoo/gpt-notebook) ⭐ <a', tools)
+        self.assertIn('[gpt-notebook](https://github.com/chchaoo/gpt-notebook) ⭐ | Useful project | <a', tools)
 
     def test_titles_use_exact_repository_names(self):
         for repo in self.repos + [{'name': '中文-repo_Name'}]:
             self.assertEqual(build.title(repo, self.config), repo['name'])
 
-    def test_compact_badge_contains_both_live_counts_immediately_after_link(self):
+    def test_compact_badge_contains_both_live_counts_in_last_column(self):
         repo = self.repos[0]
         repo.update(stargazers_count=1234, forks_count=56)
         text = build.render(self.config, self.data)
-        expected = ('[gpt-notebook](https://github.com/chchaoo/gpt-notebook) '
+        expected = ('| [gpt-notebook](https://github.com/chchaoo/gpt-notebook) | Useful project | '
                     f'<a href="https://github.com/chchaoo/gpt-notebook"><img src="{build.metrics_source(repo)}" '
-                    'alt="Stars: 1234; Forks: 56" align="absmiddle"></a>')
+                    'alt="Stars: 1234; Forks: 56" align="absmiddle"></a> |')
         self.assertIn(expected, text)
         svg = ET.fromstring(build.metrics_svg(repo))
         self.assertEqual((svg.get('width'), svg.get('height')), ('80', '20'))
@@ -392,7 +393,7 @@ class ProfileTests(unittest.TestCase):
         self.assertLess(text.index('src="https://raw.githubusercontent.com/chchaoo/Modified-FTVersaWing/main/docs/images/photo-1.jpg"'), text.index('<picture>'))
         self.assertNotIn('Contribution snake', text)
         self.assertIn('</a><br>\n<picture>', text)
-        self.assertNotIn('<table>', text)
+        self.assertEqual(text.count('| Project | Description | Stars / Forks |'), 2)
         self.assertNotIn('Selected work', text)
         self.assertNotIn('Games & device guides', text)
         self.assertNotIn('More projects', text)
@@ -413,7 +414,7 @@ class ProfileTests(unittest.TestCase):
         for original in originals:
             self.assertIn(original, text)
         self.assertNotIn('Source code and documentation.', text)
-        self.assertRegex(text, r'- \[new-project\][^\n]+</a>\n')
+        self.assertRegex(text, r'\| \[new-project\][^\n]+ \|  \| [^\n]+</a> \|\n')
 
     def test_api_failure_leaves_existing_pages_untouched(self):
         with tempfile.TemporaryDirectory(dir=build.ROOT) as directory:
