@@ -24,6 +24,21 @@ class ProfileTests(unittest.TestCase):
             'RCPlane-SU27': 'https://raw.githubusercontent.com/chchaoo/RCPlane-SU27/main/docs/images/photo-2.jpg',
             'Modified-FTVersaWing': 'https://raw.githubusercontent.com/chchaoo/Modified-FTVersaWing/main/docs/images/photo-1.jpg'}}
 
+    def test_greeting_prefers_github_name_and_falls_back_to_login(self):
+        self.data.update(name="Ada & Co.", login="ProfileLogin")
+        self.assertIn("### Hi, I’m Ada &amp; Co.", build.render(self.config, self.data))
+        for empty in (None, "", "   "):
+            with self.subTest(name=empty):
+                self.data["name"] = empty
+                self.assertIn("### Hi, I’m ProfileLogin", build.render(self.config, self.data))
+
+    def test_intro_markdown_is_inserted_verbatim(self):
+        intro = "## About me\n\nFirst line  \nSecond line\n\n![Photo](assets/photo.png)\n\n<video src=\"demo.mp4\"></video>\n"
+        page = build.render(self.config, self.data, intro=intro)
+        self.assertIn("### Hi, I’m chchaoo\n\n" + intro + "\n#### Software", page)
+        self.assertIn("### Hi, I’m chchaoo\n\n#### Software",
+                      build.render(self.config, self.data))
+
     def test_discovery_paginates_and_excludes_hidden_projects(self):
         first = [{'name': f'project-{i}'} for i in range(100)]
         with patch.object(build, 'api', side_effect=[first, [{'name': 'last'}]]) as api:
@@ -40,7 +55,7 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(build.group(self.repos[-1], self.config), 'tools')
         text = build.render(self.config, self.data)
         self.assertIn('new-plane', text)
-        tools, aircraft = text.split('#### RC aircraft & plans', 1)
+        tools, aircraft = text.split('#### RC', 1)
         self.assertIn('/new-plane', tools)
         self.assertIn('/uncategorized', tools)
         self.assertNotIn('/new-plane', aircraft)
@@ -57,7 +72,7 @@ class ProfileTests(unittest.TestCase):
         self.data['pinned'] = ['chchaoo/lx04-flashing-guide',
                                'chchaoo/Modified-FTVersaWing', 'chchaoo/gpt-notebook']
         text = build.render(self.config, self.data)
-        tools, aircraft = text.split('#### RC aircraft & plans', 1)
+        tools, aircraft = text.split('#### RC', 1)
         self.assertLess(tools.index('- [lx04-flashing-guide'), tools.index('- [gpt-notebook]'))
         self.assertLess(tools.index('- [gpt-notebook]'), tools.index('- [sha256-folder-verify'))
         self.assertLess(aircraft.index('- [Modified-FTVersaWing]'), aircraft.index('- [RCPlane-SU27]'))
@@ -78,7 +93,7 @@ class ProfileTests(unittest.TestCase):
             repo['stargazers_count'], repo['forks_count'] = stats.get(repo['name'], (0, 0))
         self.data['pinned'] = ['chchaoo/lx04-flashing-guide', 'chchaoo/gpt-notebook']
         text = build.render(self.config, self.data)
-        tools, aircraft = text.split('#### RC aircraft & plans', 1)
+        tools, aircraft = text.split('#### RC', 1)
         names = ['lx04-flashing-guide', 'gpt-notebook', 'external-hdd-keepalive',
                  'sha256-folder-verify', 'tronclass-resource-download-fixed']
         positions = [tools.index('/' + name + ')') for name in names]
@@ -86,14 +101,14 @@ class ProfileTests(unittest.TestCase):
         self.assertLess(aircraft.index('/Modified-FTVersaWing)'), aircraft.index('/RCPlane-SU27)'))
         # Pinned aircraft still outrank more popular aircraft.
         self.data['pinned'].append('chchaoo/RCPlane-SU27')
-        aircraft = build.render(self.config, self.data).split('#### RC aircraft & plans', 1)[1]
+        aircraft = build.render(self.config, self.data).split('#### RC', 1)[1]
         self.assertLess(aircraft.index('/RCPlane-SU27)'), aircraft.index('/Modified-FTVersaWing)'))
         # Rearranging pins takes precedence over both popularity metrics.
         self.data['pinned'] = ['chchaoo/gpt-notebook', 'chchaoo/Modified-FTVersaWing',
                                'chchaoo/lx04-flashing-guide', 'chchaoo/RCPlane-SU27']
         self.repos[0]['stargazers_count'] = 0
         text = build.render(self.config, self.data)
-        tools, aircraft = text.split('#### RC aircraft & plans', 1)
+        tools, aircraft = text.split('#### RC', 1)
         self.assertLess(tools.index('/gpt-notebook)'), tools.index('/lx04-flashing-guide)'))
         self.assertLess(aircraft.index('/Modified-FTVersaWing)'), aircraft.index('/RCPlane-SU27)'))
         self.assertLess(aircraft.index('alt="Modified-FTVersaWing"'), aircraft.index('alt="RCPlane-SU27"'))
@@ -105,7 +120,7 @@ class ProfileTests(unittest.TestCase):
         by_name['lx04-flashing-guide']['updated_at'] = '2026-11-06T00:00:00Z'
         by_name['Modified-FTVersaWing']['updated_at'] = '2026-11-06T00:00:00Z'
         text = build.render(self.config, self.data)
-        tools, aircraft = text.split('#### RC aircraft & plans', 1)
+        tools, aircraft = text.split('#### RC', 1)
         self.assertLess(tools.index('/lx04-flashing-guide)'), tools.index('/gpt-notebook)'))
         self.assertLess(aircraft.index('/Modified-FTVersaWing)'), aircraft.index('/RCPlane-SU27)'))
         self.assertLess(aircraft.index('alt="Modified-FTVersaWing"'), aircraft.index('alt="RCPlane-SU27"'))
@@ -216,10 +231,9 @@ class ProfileTests(unittest.TestCase):
     def test_configuration_validation(self):
         build.validate_config(self.config)
         for invalid in (
-            None, {}, {'login': '', 'intro': '', 'aircraft_projects': []},
-            {'login': 'chchaoo', 'intro': None, 'aircraft_projects': []},
-            {'login': 'chchaoo', 'intro': '', 'aircraft_projects': 'plane'},
-            {'login': 'chchaoo', 'intro': '', 'aircraft_projects': ['a', 'a']},
+            None, {}, {'login': '', 'aircraft_projects': []},
+            {'login': 'chchaoo', 'aircraft_projects': 'plane'},
+            {'login': 'chchaoo', 'aircraft_projects': ['a', 'a']},
         ):
             with self.subTest(invalid=invalid):
                 with self.assertRaises(ValueError):
@@ -275,8 +289,8 @@ class ProfileTests(unittest.TestCase):
 
     def test_pinned_and_ordinary_projects_share_the_same_paragraph_spacing(self):
         self.data['pinned'] = ['chchaoo/gpt-notebook']
-        tools = build.render(self.config, self.data).split('#### Software & utilities\n\n', 1)[1]
-        tools = tools.split('\n\n#### RC aircraft & plans', 1)[0].strip()
+        tools = build.render(self.config, self.data).split('#### Software\n\n', 1)[1]
+        tools = tools.split('\n\n#### RC', 1)[0].strip()
         self.assertNotIn('\n\n', tools)
         self.assertEqual(sum(line.startswith('- [') for line in tools.splitlines()), 6)
         self.assertNotIn('<br>', tools)
@@ -369,12 +383,12 @@ class ProfileTests(unittest.TestCase):
 
     def test_compact_english_page_keeps_category_order_and_snake(self):
         text = build.render(self.config, self.data)
-        headings = ['Software & utilities', 'RC aircraft & plans']
+        headings = ['Software', 'RC']
         positions = [text.index('#### ' + heading) for heading in headings]
         self.assertEqual(positions, sorted(positions))
         self.assertEqual(text.count('<img '), len(self.repos) + 3)
         self.assertEqual(text.count('width="220"'), 2)
-        self.assertLess(text.index('#### RC aircraft & plans'), text.index('src="https://raw.githubusercontent.com/chchaoo/RCPlane-SU27/main/docs/images/photo-2.jpg"'))
+        self.assertLess(text.index('#### RC'), text.index('src="https://raw.githubusercontent.com/chchaoo/RCPlane-SU27/main/docs/images/photo-2.jpg"'))
         self.assertLess(text.index('src="https://raw.githubusercontent.com/chchaoo/Modified-FTVersaWing/main/docs/images/photo-1.jpg"'), text.index('<picture>'))
         self.assertNotIn('Contribution snake', text)
         self.assertIn('</a><br>\n<picture>', text)
