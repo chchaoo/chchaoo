@@ -65,7 +65,7 @@ class ProfileTests(unittest.TestCase):
     def test_live_descriptions_and_escaping(self):
         self.repos[0]['description'] = 'Changed | [text] <img src=x>\nsecond line'
         text = build.render(self.config, self.data)
-        self.assertIn('Changed \\| \\[text\\] &lt;img src=x&gt; second line', text)
+        self.assertIn('Changed | [text] &lt;img src=x&gt; second line', text)
         self.assertNotIn('<img src=x>', text)
 
     def test_pinned_projects_lead_their_own_category_with_stars(self):
@@ -73,14 +73,13 @@ class ProfileTests(unittest.TestCase):
                                'chchaoo/Modified-FTVersaWing', 'chchaoo/gpt-notebook']
         text = build.render(self.config, self.data)
         tools, aircraft = text.split('#### RC', 1)
-        self.assertLess(tools.index('| [lx04-flashing-guide'), tools.index('| [gpt-notebook]'))
-        self.assertLess(tools.index('| [gpt-notebook]'), tools.index('| [sha256-folder-verify'))
-        self.assertLess(aircraft.index('| [Modified-FTVersaWing]'), aircraft.index('| [RCPlane-SU27]'))
-        self.assertNotIn('- ⭐', text)
-        self.assertEqual(text.count(' ⭐ '), 3)
+        self.assertLess(tools.index('/lx04-flashing-guide"'), tools.index('/gpt-notebook"'))
+        self.assertLess(tools.index('/gpt-notebook"'), tools.index('/sha256-folder-verify"'))
+        self.assertLess(aircraft.index('/Modified-FTVersaWing"'), aircraft.index('/RCPlane-SU27"'))
+        self.assertEqual(text.count('assets/markers/pinned.svg'), 3)
         self.assertNotIn('lx04-flashing-guide', aircraft)
         self.data['pinned'] = []
-        self.assertNotIn(' ⭐ ', build.render(self.config, self.data))
+        self.assertNotIn('assets/markers/pinned.svg', build.render(self.config, self.data))
 
     def test_popularity_order_respects_pins_stars_forks_and_category_boundaries(self):
         stats = {
@@ -96,21 +95,21 @@ class ProfileTests(unittest.TestCase):
         tools, aircraft = text.split('#### RC', 1)
         names = ['lx04-flashing-guide', 'gpt-notebook', 'external-hdd-keepalive',
                  'sha256-folder-verify', 'tronclass-resource-download-fixed']
-        positions = [tools.index('/' + name + ')') for name in names]
+        positions = [tools.index('/' + name + '"') for name in names]
         self.assertEqual(positions, sorted(positions))
-        self.assertLess(aircraft.index('/Modified-FTVersaWing)'), aircraft.index('/RCPlane-SU27)'))
+        self.assertLess(aircraft.index('/Modified-FTVersaWing"'), aircraft.index('/RCPlane-SU27"'))
         # Pinned aircraft still outrank more popular aircraft.
         self.data['pinned'].append('chchaoo/RCPlane-SU27')
         aircraft = build.render(self.config, self.data).split('#### RC', 1)[1]
-        self.assertLess(aircraft.index('/RCPlane-SU27)'), aircraft.index('/Modified-FTVersaWing)'))
+        self.assertLess(aircraft.index('/RCPlane-SU27"'), aircraft.index('/Modified-FTVersaWing"'))
         # Rearranging pins takes precedence over both popularity metrics.
         self.data['pinned'] = ['chchaoo/gpt-notebook', 'chchaoo/Modified-FTVersaWing',
                                'chchaoo/lx04-flashing-guide', 'chchaoo/RCPlane-SU27']
         self.repos[0]['stargazers_count'] = 0
         text = build.render(self.config, self.data)
         tools, aircraft = text.split('#### RC', 1)
-        self.assertLess(tools.index('/gpt-notebook)'), tools.index('/lx04-flashing-guide)'))
-        self.assertLess(aircraft.index('/Modified-FTVersaWing)'), aircraft.index('/RCPlane-SU27)'))
+        self.assertLess(tools.index('/gpt-notebook"'), tools.index('/lx04-flashing-guide"'))
+        self.assertLess(aircraft.index('/Modified-FTVersaWing"'), aircraft.index('/RCPlane-SU27"'))
         self.assertLess(aircraft.index('alt="Modified-FTVersaWing"'), aircraft.index('alt="RCPlane-SU27"'))
 
     def test_equal_popularity_uses_latest_update_without_overriding_pins(self):
@@ -121,8 +120,8 @@ class ProfileTests(unittest.TestCase):
         by_name['Modified-FTVersaWing']['updated_at'] = '2026-11-06T00:00:00Z'
         text = build.render(self.config, self.data)
         tools, aircraft = text.split('#### RC', 1)
-        self.assertLess(tools.index('/lx04-flashing-guide)'), tools.index('/gpt-notebook)'))
-        self.assertLess(aircraft.index('/Modified-FTVersaWing)'), aircraft.index('/RCPlane-SU27)'))
+        self.assertLess(tools.index('/lx04-flashing-guide"'), tools.index('/gpt-notebook"'))
+        self.assertLess(aircraft.index('/Modified-FTVersaWing"'), aircraft.index('/RCPlane-SU27"'))
         self.assertLess(aircraft.index('alt="Modified-FTVersaWing"'), aircraft.index('alt="RCPlane-SU27"'))
         by_name['gpt-notebook']['stargazers_count'] = 1
         by_name['external-hdd-keepalive']['forks_count'] = 1
@@ -285,18 +284,19 @@ class ProfileTests(unittest.TestCase):
 
     def test_foreign_repo_with_same_name_does_not_mark_owned_project(self):
         self.data['pinned'] = ['someone-else/gpt-notebook']
-        self.assertNotIn(' ⭐ ', build.render(self.config, self.data))
+        self.assertNotIn('assets/markers/pinned.svg', build.render(self.config, self.data))
 
-    def test_pinned_and_ordinary_projects_share_one_markdown_table(self):
+    def test_headerless_table_aligns_pinned_and_unpinned_projects(self):
         self.data['pinned'] = ['chchaoo/gpt-notebook']
         tools = build.render(self.config, self.data).split('#### Software\n\n', 1)[1]
         tools = tools.split('\n\n#### RC', 1)[0].strip()
-        self.assertTrue(tools.startswith('| Project | Description | Stars / Forks |\n| --- | --- | :---: |\n'))
-        self.assertNotIn('\n\n', tools)
-        self.assertEqual(sum(line.startswith('| [') for line in tools.splitlines()), 6)
-        self.assertNotIn('<br>', tools)
-        self.assertNotIn('assets/markers/', tools)
-        self.assertIn('[gpt-notebook](https://github.com/chchaoo/gpt-notebook) ⭐ | Useful project | <a', tools)
+        self.assertTrue(tools.startswith('<table>\n<tbody>\n'))
+        self.assertNotIn('<th', tools)
+        self.assertEqual(tools.count('<tr>'), 6)
+        self.assertEqual(tools.count('width="16" height="16"'), 6)
+        self.assertIn('assets/markers/pinned.svg" width="16" height="16" '
+                      'alt="Pinned" align="absmiddle">&nbsp;<a href="https://github.com/chchaoo/gpt-notebook"', tools)
+        self.assertEqual(tools.count('assets/markers/blank.svg'), 5)
 
     def test_titles_use_exact_repository_names(self):
         for repo in self.repos + [{'name': '中文-repo_Name'}]:
@@ -306,9 +306,9 @@ class ProfileTests(unittest.TestCase):
         repo = self.repos[0]
         repo.update(stargazers_count=1234, forks_count=56)
         text = build.render(self.config, self.data)
-        expected = ('| [gpt-notebook](https://github.com/chchaoo/gpt-notebook) | Useful project | '
+        expected = ('<td align="center">'
                     f'<a href="https://github.com/chchaoo/gpt-notebook"><img src="{build.metrics_source(repo)}" '
-                    'alt="Stars: 1234; Forks: 56" align="absmiddle"></a> |')
+                    'alt="Stars: 1234; Forks: 56" align="absmiddle"></a></td>')
         self.assertIn(expected, text)
         svg = ET.fromstring(build.metrics_svg(repo))
         self.assertEqual((svg.get('width'), svg.get('height')), ('80', '20'))
@@ -363,7 +363,7 @@ class ProfileTests(unittest.TestCase):
                         text.index('src="' + self.data['photos']['RCPlane-SU27']))
         self.data['photos'] = {}
         text = build.render(self.config, self.data)
-        self.assertEqual(text.count('<img '), len(self.repos) + 1)  # Only the snake remains.
+        self.assertEqual(text.count('<img '), 2 * len(self.repos) + 1)  # Markers, badges and snake.
         self.assertIn('<p><picture>', text)
 
     def test_pin_api_failure_is_not_treated_as_no_pins(self):
@@ -387,13 +387,13 @@ class ProfileTests(unittest.TestCase):
         headings = ['Software', 'RC']
         positions = [text.index('#### ' + heading) for heading in headings]
         self.assertEqual(positions, sorted(positions))
-        self.assertEqual(text.count('<img '), len(self.repos) + 3)
+        self.assertEqual(text.count('<img '), 2 * len(self.repos) + 3)
         self.assertEqual(text.count('width="220"'), 2)
         self.assertLess(text.index('#### RC'), text.index('src="https://raw.githubusercontent.com/chchaoo/RCPlane-SU27/main/docs/images/photo-2.jpg"'))
         self.assertLess(text.index('src="https://raw.githubusercontent.com/chchaoo/Modified-FTVersaWing/main/docs/images/photo-1.jpg"'), text.index('<picture>'))
         self.assertNotIn('Contribution snake', text)
         self.assertIn('</a><br>\n<picture>', text)
-        self.assertEqual(text.count('| Project | Description | Stars / Forks |'), 2)
+        self.assertEqual(text.count('<table>'), 2)
         self.assertNotIn('Selected work', text)
         self.assertNotIn('Games & device guides', text)
         self.assertNotIn('More projects', text)
@@ -414,7 +414,7 @@ class ProfileTests(unittest.TestCase):
         for original in originals:
             self.assertIn(original, text)
         self.assertNotIn('Source code and documentation.', text)
-        self.assertRegex(text, r'\| \[new-project\][^\n]+ \|  \| [^\n]+</a> \|\n')
+        self.assertIn('>new-project</a></td><td></td><td align="center">', text)
 
     def test_api_failure_leaves_existing_pages_untouched(self):
         with tempfile.TemporaryDirectory(dir=build.ROOT) as directory:
