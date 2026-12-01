@@ -3,7 +3,7 @@
 
 #### Software
 
-- [gpt-notebook](https://github.com/chchaoo/gpt-notebook) ⭐ <a href="https://github.com/chchaoo/gpt-notebook"><img src="assets/metrics/gpt-notebook-classic.svg?v=95fb1406876a" alt="Stars: 0; Forks: 0" align="absmiddle"></a> — Read, edit and export ChatGPT conversations locally. One HTML file, no account or server.
+- [gpt-notebook](https://github.com/chchaoo/gpt-notebook) ⭐ <a href="https://github.com/chchaoo/gpt-notebook"><img src="assets/metrics/gpt-notebook-classic.svg?v=94c523ab5314" alt="Stars: 1; Forks: 0" align="absmiddle"></a> — Read, edit and export ChatGPT conversations locally. One HTML file, no account or server.
 - [tronclass-resource-download-fixed](https://github.com/chchaoo/tronclass-resource-download-fixed) ⭐ <a href="https://github.com/chchaoo/tronclass-resource-download-fixed"><img src="assets/metrics/tronclass-resource-download-fixed-classic.svg?v=95fb1406876a" alt="Stars: 0; Forks: 0" align="absmiddle"></a> — 畅课课件下载脚本
 - [iqihang-downloader](https://github.com/chchaoo/iqihang-downloader) ⭐ <a href="https://github.com/chchaoo/iqihang-downloader"><img src="assets/metrics/iqihang-downloader-classic.svg?v=95fb1406876a" alt="Stars: 0; Forks: 0" align="absmiddle"></a> — iqihang爱启航视频及附件下载器
 - [external-hdd-keepalive](https://github.com/chchaoo/external-hdd-keepalive) ⭐ <a href="https://github.com/chchaoo/external-hdd-keepalive"><img src="assets/metrics/external-hdd-keepalive-classic.svg?v=95fb1406876a" alt="Stars: 0; Forks: 0" align="absmiddle"></a> — Windows tools for external HDD disconnects: power settings, backup, restore and read-only keep-alive.
