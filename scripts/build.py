@@ -334,7 +334,10 @@ def main():
     metric_svgs = {repo["name"]: metrics_svg(repo) for repo in active_repos}
     intro_path = ROOT / "INTRO.md"
     intro = intro_path.read_text(encoding="utf-8") if intro_path.exists() else ""
-    rendered = {"README.md": render(config, data, metric_svgs, intro=intro)}
+    # Keep the live entrance above the generated greeting and repository lists.
+    feature = ROOT / "assets" / "xingqing-seasons.jpg"
+    entrance = '[![兴庆四季 · 点击进入西安交通大学三维校园](assets/xingqing-seasons.jpg)](https://xjtu.tankturmoil.online/)\n\n' if feature.is_file() else ""
+    rendered = {"README.md": entrance + render(config, data, metric_svgs, intro=intro)}
     rendered.update({metrics_path(repo): metric_svgs[repo["name"]]
                      for repo in active_repos})
     for name, content in rendered.items():
