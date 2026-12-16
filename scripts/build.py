@@ -335,9 +335,10 @@ def campus_entrance():
     return (
         f"[![兴庆四季 · 点击进入西安交通大学三维校园](assets/xingqing-seasons.jpg)]({site})\n\n"
         "**《兴庆四季》** 是我做的西安交通大学兴庆校区三维漫游作品。"
-        "你可以骑车穿过春天的樱花东道，也可以在塔影池边等一场夜雨。手机和电脑都能直接打开。\n\n"
-        f"**在线漫游**　[{site}]({site})　·　**[查看项目介绍与图集 ↗]({project})**\n\n"
-        f"<p>{photos}</p>\n\n"
+        "欢迎骑车穿过樱花东道，或在塔影池边听雨。手机和电脑都能玩。\n\n"
+        f"**在线漫游**　[{site}]({site})<br>\n"
+        f"**项目仓库**　**[查看项目介绍与图集 ↗]({project})**\n\n"
+        f'<p align="center">{photos}</p>\n\n'
     )
 
 
