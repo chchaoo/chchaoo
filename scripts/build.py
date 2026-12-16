@@ -324,7 +324,7 @@ def campus_entrance():
     """Keep the campus links above the generated project list on every refresh."""
     if not (ROOT / "assets" / "xingqing-seasons.jpg").is_file():
         return ""
-    site = "https://xjtu.tankturmoil.online/"
+    site = "https://xjtu.online/"
     project = "https://github.com/chchaoo/xingqing-seasons"
     gallery = "https://raw.githubusercontent.com/chchaoo/xingqing-seasons/main/images"
     scenes = (("sakura", "春 · 樱花东道"), ("ring", "钱图 · 环桥"), ("midnight", "夜读 · 塔影池"))
@@ -333,11 +333,11 @@ def campus_entrance():
         for key, title in scenes
     )
     return (
-        f"[![兴庆四季 · 点击进入西安交通大学三维校园](assets/xingqing-seasons.jpg)]({site})\n\n"
-        "**《兴庆四季》** 是我做的西安交通大学兴庆校区三维漫游作品。"
-        "欢迎骑车穿过樱花东道，或在塔影池边听雨。手机和电脑都能玩。\n\n"
-        f"**在线漫游**　[{site}]({site})<br>\n"
-        f"**项目仓库**　**[查看项目介绍与图集 ↗]({project})**\n\n"
+        f"[![交大在线 · XJTU Online · 点击进入西安交通大学三维校园](assets/xingqing-seasons.jpg)]({site})\n\n"
+        "**《交大在线》 · XJTU Online**（原名《兴庆四季》）\n\n"
+        "这是我个人制作的西安交通大学兴庆校区三维漫游。"
+        "欢迎骑车穿过樱花东道，或在塔影池边听一会儿雨。手机和电脑都能玩。\n\n"
+        f"**[直接游玩 · xjtu.online ↗]({site})**　·　**[项目介绍与图集 ↗]({project})**\n\n"
         f'<p align="center">{photos}</p>\n\n'
     )
 

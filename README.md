@@ -1,9 +1,10 @@
-[![兴庆四季 · 点击进入西安交通大学三维校园](assets/xingqing-seasons.jpg)](https://xjtu.tankturmoil.online/)
+[![交大在线 · XJTU Online · 点击进入西安交通大学三维校园](assets/xingqing-seasons.jpg)](https://xjtu.online/)
 
-**《兴庆四季》** 是我做的西安交通大学兴庆校区三维漫游作品。欢迎骑车穿过樱花东道，或在塔影池边听雨。手机和电脑都能玩。
+**《交大在线》 · XJTU Online**（原名《兴庆四季》）
 
-**在线漫游**　[https://xjtu.tankturmoil.online/](https://xjtu.tankturmoil.online/)<br>
-**项目仓库**　**[查看项目介绍与图集 ↗](https://github.com/chchaoo/xingqing-seasons)**
+这是我个人制作的西安交通大学兴庆校区三维漫游。欢迎骑车穿过樱花东道，或在塔影池边听一会儿雨。手机和电脑都能玩。
+
+**[直接游玩 · xjtu.online ↗](https://xjtu.online/)**　·　**[项目介绍与图集 ↗](https://github.com/chchaoo/xingqing-seasons)**
 
 <p align="center"><a href="https://github.com/chchaoo/xingqing-seasons"><img src="https://raw.githubusercontent.com/chchaoo/xingqing-seasons/main/images/sakura.jpg" width="32%" alt="春 · 樱花东道 · 查看项目介绍与图集"></a> <a href="https://github.com/chchaoo/xingqing-seasons"><img src="https://raw.githubusercontent.com/chchaoo/xingqing-seasons/main/images/ring.jpg" width="32%" alt="钱图 · 环桥 · 查看项目介绍与图集"></a> <a href="https://github.com/chchaoo/xingqing-seasons"><img src="https://raw.githubusercontent.com/chchaoo/xingqing-seasons/main/images/midnight.jpg" width="32%" alt="夜读 · 塔影池 · 查看项目介绍与图集"></a></p>
 
@@ -14,7 +15,7 @@
 
 - [gpt-notebook](https://github.com/chchaoo/gpt-notebook) ⭐ <a href="https://github.com/chchaoo/gpt-notebook"><img src="assets/metrics/gpt-notebook-classic.svg?v=fee76be68945" alt="Stars: 2; Forks: 0" align="absmiddle"></a> — Read, edit and export ChatGPT conversations locally. One HTML file, no account or server.
 - [external-hdd-keepalive](https://github.com/chchaoo/external-hdd-keepalive) ⭐ <a href="https://github.com/chchaoo/external-hdd-keepalive"><img src="assets/metrics/external-hdd-keepalive-classic.svg?v=95fb1406876a" alt="Stars: 0; Forks: 0" align="absmiddle"></a> — Windows tools for external HDD disconnects: power settings, backup, restore and read-only keep-alive.
-- [xingqing-seasons](https://github.com/chchaoo/xingqing-seasons) ⭐ <a href="https://github.com/chchaoo/xingqing-seasons"><img src="assets/metrics/xingqing-seasons-classic.svg?v=95fb1406876a" alt="Stars: 0; Forks: 0" align="absmiddle"></a> — 兴庆四季 · 在西安交通大学兴庆校区自由漫游，重走一遍上课的路。
+- [xingqing-seasons](https://github.com/chchaoo/xingqing-seasons) ⭐ <a href="https://github.com/chchaoo/xingqing-seasons"><img src="assets/metrics/xingqing-seasons-classic.svg?v=95fb1406876a" alt="Stars: 0; Forks: 0" align="absmiddle"></a> — 交大在线 XJTU Online · 在西安交通大学兴庆校区自由漫游，重走一遍上课的路。
 - [chicago-cityscape](https://github.com/chchaoo/chicago-cityscape) ⭐ <a href="https://github.com/chchaoo/chicago-cityscape"><img src="assets/metrics/chicago-cityscape-classic.svg?v=95fb1406876a" alt="Stars: 0; Forks: 0" align="absmiddle"></a> — Explore downtown Chicago in real-time 3D with a river flight, changing weather, and 4K photography. Created by GPT-6.3 Astra.
 - [tronclass-resource-download-fixed](https://github.com/chchaoo/tronclass-resource-download-fixed) ⭐ <a href="https://github.com/chchaoo/tronclass-resource-download-fixed"><img src="assets/metrics/tronclass-resource-download-fixed-classic.svg?v=95fb1406876a" alt="Stars: 0; Forks: 0" align="absmiddle"></a> — 畅课课件下载脚本
 - [iqihang-downloader](https://github.com/chchaoo/iqihang-downloader) ⭐ <a href="https://github.com/chchaoo/iqihang-downloader"><img src="assets/metrics/iqihang-downloader-classic.svg?v=95fb1406876a" alt="Stars: 0; Forks: 0" align="absmiddle"></a> — iqihang爱启航视频及附件下载器
