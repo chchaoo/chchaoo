@@ -320,6 +320,27 @@ def render(config, data, metric_svgs=None, *, intro=""):
     return "\n".join(lines)
 
 
+def campus_entrance():
+    """Keep the campus links above the generated project list on every refresh."""
+    if not (ROOT / "assets" / "xingqing-seasons.jpg").is_file():
+        return ""
+    site = "https://xjtu.tankturmoil.online/"
+    project = "https://github.com/chchaoo/xingqing-seasons"
+    gallery = "https://raw.githubusercontent.com/chchaoo/xingqing-seasons/main/images"
+    scenes = (("sakura", "春 · 樱花东道"), ("ring", "钱图 · 环桥"), ("midnight", "夜读 · 塔影池"))
+    photos = " ".join(
+        f'<a href="{project}"><img src="{gallery}/{key}.jpg" width="32%" alt="{title} · 查看项目介绍与图集"></a>'
+        for key, title in scenes
+    )
+    return (
+        f"[![兴庆四季 · 点击进入西安交通大学三维校园](assets/xingqing-seasons.jpg)]({site})\n\n"
+        "**《兴庆四季》** 是我做的西安交通大学兴庆校区三维漫游作品。"
+        "你可以骑车穿过春天的樱花东道，也可以在塔影池边等一场夜雨。手机和电脑都能直接打开。\n\n"
+        f"**在线漫游**　[{site}]({site})　·　**[查看项目介绍与图集 ↗]({project})**\n\n"
+        f"<p>{photos}</p>\n\n"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--fixture", type=Path, help="Use saved data instead of the API")
@@ -334,9 +355,7 @@ def main():
     metric_svgs = {repo["name"]: metrics_svg(repo) for repo in active_repos}
     intro_path = ROOT / "INTRO.md"
     intro = intro_path.read_text(encoding="utf-8") if intro_path.exists() else ""
-    # Keep the live entrance above the generated greeting and repository lists.
-    feature = ROOT / "assets" / "xingqing-seasons.jpg"
-    entrance = '[![兴庆四季 · 点击进入西安交通大学三维校园](assets/xingqing-seasons.jpg)](https://xjtu.tankturmoil.online/)\n\n' if feature.is_file() else ""
+    entrance = campus_entrance()
     rendered = {"README.md": entrance + render(config, data, metric_svgs, intro=intro)}
     rendered.update({metrics_path(repo): metric_svgs[repo["name"]]
                      for repo in active_repos})
